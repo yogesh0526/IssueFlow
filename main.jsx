@@ -33,6 +33,7 @@ function App() {
     [busy, wait] = useState(false);
   const [items, set] = useState([]),
     [draft, edit] = useState(null),
+    [description, setDescription] = useState(""),
     [status, filter] = useState("All issues"),
     [priority, rank] = useState("All priorities"),
     [query, search] = useState(""),
@@ -171,6 +172,7 @@ function App() {
               className="primary"
               onClick={() => {
                 fail("");
+                setDescription("");
                 edit({});
               }}
             >
@@ -236,6 +238,7 @@ function App() {
                 key={i._id}
                 onClick={() => {
                   fail("");
+                  setDescription(i.description || "");
                   edit(i);
                 }}
               >
@@ -291,8 +294,15 @@ function App() {
                     name="description"
                     maxLength={2000}
                     rows={4}
-                    defaultValue={draft.description}
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
                   />
+                  <small
+                    className={`description-count${description.length === 2000 ? " at-limit" : ""}`}
+                    aria-live="polite"
+                  >
+                    {description.length}/2000
+                  </small>
                 </label>
                 <label>
                   Priority

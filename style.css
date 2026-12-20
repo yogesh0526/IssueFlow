@@ -194,6 +194,12 @@ form label {
   display: grid;
   gap: 6px;
 }
+.description-count {
+  text-align: right;
+}
+.description-count.at-limit {
+  color: #c03950;
+}
 dialog {
   padding: 0;
   border: none;
