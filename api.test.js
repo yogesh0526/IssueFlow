@@ -20,8 +20,22 @@ test("Account and issue lifecycle", async (t) => {
     .expect(400);
   await a
     .post(path)
+    .send({ ...data, title: "" })
+    .expect(400);
+  await a
+    .post(path)
+    .send({ ...data, title: "x".repeat(121) })
+    .expect(400);
+  await a
+    .post(path)
     .send({ ...data, status: "Unknown" })
     .expect(400);
+  await a.get(path).expect(200, []);
+  const maximumTitle = await a
+    .post(path)
+    .send({ ...data, title: "x".repeat(120) })
+    .expect(201);
+  await a.delete(path + "/" + maximumTitle.body._id).expect(200);
   const created = await a.post(path).send(data).expect(201);
   const url = path + "/" + created.body._id;
   await b
