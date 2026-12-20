@@ -40,20 +40,37 @@ Run `npm run build` then `npm start`. Visit http://localhost:3000. Keep .env out
 - api.js validates inputs with Zod. Registration stores a bcrypt hash. Login issues an eight-hour signed JWT in an HttpOnly, SameSite=Strict cookie. GET /api/me restores the session. POST /api/logout clears the cookie.
 - Saving an issue sends POST /api/issues or PUT /api/issues/:id. Express takes the owner from the verified token. GET /api/issues lists that owner's records. Updates and DELETE /api/issues/:id match both owner and ID so a guessed ID cannot change someone else's record. React updates its list after a successful response.
 
-## Verification and limits
+## Testing
 
-Run `npm test` for Node's test runner and Supertest. Coverage includes registration, duplicate email, wrong password, logout, invalid fields, account isolation and issue creation, reading, editing and deletion. For a browser check, start the demo and run `node smoke.js` in a second terminal. Set CHROME_PATH to your Chromium executable if different from /usr/bin/chromium. This registers a test account, adds examples, overwrites dashboard.png and checks search, edit and deletion at mobile width.
+Run `npm test` for the API integration test. Node's test runner and Supertest exercise registration, duplicate accounts, login, logout, issue creation, editing, deletion and account isolation against a disposable database. The single lifecycle test contains multiple assertions, including title validation.
 
-Designed for small personal lists. Filtering happens in memory after loading all issues. No shared teams, password reset or server-side token revocation. Add login rate limiting before public deployment. The temporary database needs a compatible MongoDB binary and internet access on first use.
+For the browser test, leave `npm run demo` running and open a second terminal in the project directory.
 
-## Code0 development record — pending
+```sh
+node smoke.js
+```
 
-Codex assisted with the initial implementation and tests. No Code0 use is claimed yet. Install [Code0 by Frigga](https://marketplace.visualstudio.com/items?itemName=frigga.code0) in VS Code. Complete three activities during development and replace this section with actual findings before submission. Keep credentials out of prompts.
+Playwright creates a test account and sample issues, then checks search, priority order, filtering, clearing filters, the no-results message, mobile layout, editing and deletion. Expect `Browser checks passed`. Test screenshots go to the operating system's temporary directory. The script checks for Edge or Chrome on Windows and uses Chromium on Linux. Set `CHROME_PATH` to the browser executable if necessary.
 
-| Suggested task to give Code0 | Independent check to perform | What Code0 suggested and what changed |
-| --- | --- | --- |
-| Add a regression test for an issue title longer than 120 characters | Check that 120 succeeds and 121 returns 400, then run npm test | Pending |
-| Add a visible description character counter to the editor | Paste text, edit an existing issue and verify the limit of 2,000 | Pending |
-| Extend smoke.js to check the priority filter and sort order | Confirm Critical comes first and selecting High leaves just the mobile issue before editing | Pending |
+## Code0 development experience
 
-For each entry explain what helped, what you accepted or corrected, how you verified it and the observed outcome.
+Codex helped build the initial application. I used the [Code0 VS Code extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0) for three follow-up changes and checked the results locally.
+
+### 1. Live description counter
+
+Code0 connected the description field to React state in `main.jsx` and styled the count in `style.css`. It retained the 2,000-character limit and initialized the count from the saved text when editing. I typed `hello` in the new issue form and saw `5/2000`. Clearing the field returned the count to `0/2000`. Users can now see how much space they have left while typing.
+
+### 2. Issue title boundaries
+
+Code0 spotted an existing whitespace-only assertion in `api.test.js` and extended the same test. The API accepts 120 characters with HTTP 201 and rejects empty, whitespace-only and 121-character titles with HTTP 400. The test also checks that the issue list stays empty after the rejected requests. I reran `npm test` and confirmed one lifecycle test passed with zero failures.
+
+### 3. Browser checks for dashboard controls
+
+Code0 extended `smoke.js` to check the displayed issues after searching, filtering by status or priority, sorting from Critical to Low and clearing filters. It added Windows browser detection. I asked for temporary screenshots to protect the README image. I ran `node smoke.js` against the local demo and saw `Browser checks passed`. Git showed only `smoke.js` modified among tracked files, confirming that the dashboard image remained unchanged.
+
+## Known limitations
+
+- Demo accounts and issues disappear when the demo stops. Use persistent MongoDB for ongoing work.
+- Each account has a private list. Shared project boards and assignments are outside the current scope.
+- React loads all issues for an account before filtering. Larger datasets would benefit from server-side filtering and pagination.
+- The app lacks password recovery, login rate limiting and server-side token revocation. Address these before hosting it for public use.
